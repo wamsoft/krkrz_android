@@ -139,6 +139,18 @@ struct State {
     // 始まったか。DOWN で確定し UP まで保持することで、途中でボタン領域を跨いでも
     // 「掴んだ側」を一貫させ、pointer の掴みっぱなし (UP を落として離せない) を防ぐ。
     bool mouse_consumed = false;
+
+    // ボタン状態の受け渡し (タッチのスレッド → SDL のスレッド)。
+    // イベントフィルタはタッチを送ったスレッド (Android では UI スレッド) で、SDL の
+    // イベントキューのロックを握ったまま呼ばれる。そこで SDL_SetJoystickVirtualButton
+    // (ジョイスティックのロックを取る) を呼ぶと、ジョイスティックのロックを握ったまま
+    // イベントを積む SDL_UpdateJoysticks (SDL のスレッド) とロックの順序が逆になり、
+    // 両スレッドが待ち合って固まる (UI スレッドが止まり ANR になった)。
+    // フィルタでは bit を立て下げするだけにし、実際の反映は SDL_UpdateJoysticks から
+    // 呼ばれる仮想ジョイスティックの Update コールバック (SDL のスレッド) で行う。
+    std::atomic<uint32_t> held_bits{0};     // いま押されているボタン
+    std::atomic<uint32_t> pressed_latch{0}; // 前回の反映以降に押されたボタン (短いタップの取りこぼし防止)
+    uint32_t applied_bits = 0;              // 仮想ジョイスティックへ反映済みの状態 (SDL のスレッドだけが触る)
 };
 
 State *g_state = nullptr;
@@ -225,7 +237,9 @@ void PressButton(int btn_index) {
     if (btn_index < 0 || btn_index >= kVirtualButtonCount) return;
     g_state->button_press_count[btn_index]++;
     if (g_state->button_press_count[btn_index] == 1) {
-        SDL_SetJoystickVirtualButton(g_state->joystick, btn_index, true);
+        const uint32_t bit = 1u << btn_index;
+        g_state->held_bits.fetch_or(bit);
+        g_state->pressed_latch.fetch_or(bit);
     }
 }
 
@@ -235,9 +249,27 @@ void ReleaseButton(int btn_index) {
     if (g_state->button_press_count[btn_index] > 0) {
         g_state->button_press_count[btn_index]--;
         if (g_state->button_press_count[btn_index] == 0) {
-            SDL_SetJoystickVirtualButton(g_state->joystick, btn_index, false);
+            g_state->held_bits.fetch_and(~(1u << btn_index));
         }
     }
+}
+
+// 仮想ジョイスティックの Update コールバック。SDL_UpdateJoysticks から SDL のスレッドで、
+// ジョイスティックのロックを握った状態で呼ばれる (このあと SDL がボタン状態をイベントにする)。
+// ここなら SDL_SetJoystickVirtualButton を呼んでもロックの順序は逆転しない。
+// 前回から今回までの間に押して離したボタンも、今回は「押された」として 1 回分届ける
+// (次回の反映で離す)。
+void SDLCALL UpdateVirtualJoystick(void * /*userdata*/) {
+    State *st = g_state;
+    if (!st || !st->joystick) return;
+    const uint32_t want = st->held_bits.load() | st->pressed_latch.exchange(0);
+    const uint32_t diff = want ^ st->applied_bits;
+    if (!diff) return;
+    for (int i = 0; i < kVirtualButtonCount; ++i) {
+        const uint32_t bit = 1u << i;
+        if (diff & bit) SDL_SetJoystickVirtualButton(st->joystick, i, (want & bit) != 0);
+    }
+    st->applied_bits = want;
 }
 
 // ============================================================================
@@ -736,6 +768,7 @@ bool AttachVirtualJoystick() {
         | (1u << SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
     desc.axis_mask  = 0;
     desc.name       = "KrkrZ Virtual Pad";
+    desc.Update     = UpdateVirtualJoystick; // ボタンの反映は SDL のスレッドで (上の State の説明)
 
     g_state->joystick_id = SDL_AttachVirtualJoystick(&desc);
     if (g_state->joystick_id == 0) return false;
