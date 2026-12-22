@@ -1,4 +1,4 @@
-<!-- source_hash: e0e630298e35 -->
+<!-- source_hash: 68245b188bb1 -->
 # krkrz_android — Kirikiri Z for Android
 
 [日本語](README.md) | English
