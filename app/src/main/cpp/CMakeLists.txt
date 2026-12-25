@@ -71,7 +71,12 @@ find_package(SDL3 REQUIRED CONFIG)
 # ----------------------------------------------------
 
 # 共通プラグインフォルダ
-set(KRKRZ_DIR ${KRKRZ_BASE}/krkrz_dev/src/core)
+# 環境変数 KRKRZ_CORE_DIR で別の作業ツリーの本体を使える (確認用)
+if (DEFINED ENV{KRKRZ_CORE_DIR})
+	cmake_path(SET KRKRZ_DIR "$ENV{KRKRZ_CORE_DIR}")
+else ()
+	set(KRKRZ_DIR ${KRKRZ_BASE}/krkrz_dev/src/core)
+endif ()
 set(PLUGINS_DIR ${KRKRZ_BASE}/krkrz_dev/src/plugins)
 
 # プラグイン参照先
@@ -127,6 +132,15 @@ endif()
 # 実行される。TVP_PLUGINS を見る処理があるのでプラグイン定義より後に置くこと。
 # ----------------------------------------------------
 include(${KRKRZ_BASE}/krkrz_dev/cmake/CommonExternals.cmake)
+
+# 同じ窓に重ねる入力画面 (PocketDialog)。環境変数 KRKRZ_USERCONF=ON で入る (既定は OFF)。
+# PocketJS の C SDK は kzpocket が作る (要 bun・Rust)。Rust に Android のターゲットが無くても
+# 作れるように、core から作る (要 nightly と rust-src)
+option(KRKRZ_USERCONF "PocketDialog (PocketJS)" "$ENV{KRKRZ_USERCONF}")
+if (KRKRZ_USERCONF)
+	set(KZPOCKET_SDK_TOOLCHAIN "nightly" CACHE STRING "Rust toolchain for PocketJS")
+	set(KZPOCKET_SDK_CARGO_ARGS "-Zbuild-std=core,alloc" CACHE STRING "cargo arguments for PocketJS")
+endif ()
 
 add_subdirectory(${KRKRZ_DIR} ${CMAKE_CURRENT_BINARY_DIR}/krkrz)
 
