@@ -133,14 +133,16 @@ endif()
 # ----------------------------------------------------
 include(${KRKRZ_BASE}/krkrz_dev/cmake/CommonExternals.cmake)
 
-# 同じ窓に重ねる入力画面 (PocketDialog)。環境変数 KRKRZ_USERCONF=ON で入る (既定は OFF)。
+# 同じ窓に重ねる入力画面 (PocketDialog)。既定は本体に任せる (Elements を外したときだけ入る)。
+# 環境変数 KRKRZ_USE_POCKETDIALOG=ON / OFF で指定できる。
 # PocketJS の C SDK は kzpocket が作る (要 bun・Rust)。Rust に Android のターゲットが無くても
 # 作れるように、core から作る (要 nightly と rust-src)
-option(KRKRZ_USERCONF "PocketDialog (PocketJS)" "$ENV{KRKRZ_USERCONF}")
-if (KRKRZ_USERCONF)
-	set(KZPOCKET_SDK_TOOLCHAIN "nightly" CACHE STRING "Rust toolchain for PocketJS")
-	set(KZPOCKET_SDK_CARGO_ARGS "-Zbuild-std=core,alloc" CACHE STRING "cargo arguments for PocketJS")
+if (DEFINED ENV{KRKRZ_USE_POCKETDIALOG})
+	set(KRKRZ_USE_POCKETDIALOG "$ENV{KRKRZ_USE_POCKETDIALOG}" CACHE BOOL "" FORCE)
 endif ()
+# 入るかどうかは本体が決めるので、SDK の設定はいつも渡しておく
+set(KZPOCKET_SDK_TOOLCHAIN "nightly" CACHE STRING "Rust toolchain for PocketJS")
+set(KZPOCKET_SDK_CARGO_ARGS "-Zbuild-std=core,alloc" CACHE STRING "cargo arguments for PocketJS")
 
 add_subdirectory(${KRKRZ_DIR} ${CMAKE_CURRENT_BINARY_DIR}/krkrz)
 
