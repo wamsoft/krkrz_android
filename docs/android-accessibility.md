@@ -1,7 +1,7 @@
 # 読み上げ (TalkBack) 対応
 
-吉里吉里Z の読み上げ対応 (Elements のダイアログ、`ElementsDialog.setGameA11y` /
-`a11yLayers` で載せたノード、`ElementsDialog.announce`) を Android の TalkBack へ出す。
+吉里吉里Z の読み上げ対応 (PocketDialog / ElementsDialog の画面、`PocketDialog.setGameA11y` /
+`a11yLayers` で載せたノード、`PocketDialog.announce`) を Android の TalkBack へ出す。
 スクリプト側の使い方は吉里吉里Z の
 [読み上げ (スクリーンリーダー)](https://github.com/wamsoft/krkrz_dev/blob/develop/doc/guide/Accessibility.md)
 を参照。ここは Android でのビルドと仕組みだけを書く。
@@ -55,12 +55,12 @@
   `enabled_accessibility_services` を空にする)。
 - REPL (`make repl`、[android-repl.md](android-repl.md)) で `Agent.a11yTree()` を評価して、
   エンジンが持っているツリーと突き合わせる (socket の REPL は `.a11y` などのドット
-  コマンドを受け付けないので、式で書く)。`ElementsDialog.a11yActive` は TalkBack が
+  コマンドを受け付けないので、式で書く)。`PocketDialog.a11yActive` は TalkBack が
   最初にツリーを問い合わせた時点で真になる。
 
 ## 既知の問題
 
-- TalkBack を切ったときに `ElementsDialog.a11yActive` が偽へ戻るかは、実機で未確認。
+- TalkBack を切ったときに `PocketDialog.a11yActive` が偽へ戻るかは、実機で未確認。
 - 左端スワイプのサイドメニューは、TalkBack 中は 2 本指で左端からスワイプすると開く
   (1 本指のスワイプは TalkBack の操作になる)。
 - 画面が消えている間にアプリを起動すると、ウィンドウ生成と描画面の変化がぶつかって起動時に

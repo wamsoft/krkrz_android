@@ -99,13 +99,13 @@ option(KRKRZ_ENABLE_DAP "enable VSCode Debug Adapter Protocol server" OFF)
 option(KRKRZ_USE_LOGCORE "enable LogCore" OFF)
 option(KRKRZ_REPL "enable interactive TJS REPL" OFF)
 option(KRKRZ_BUILD_TESTS "build SIMD parity tests" OFF)
-# Elements (汎用ダイアログ機構 / cycfi::elements + thorvg + elements_modal)
-# Android でも有効化する (libkrkrz.so に thorvg/elements/harfbuzz を組み込む)。
+# Elements の画面 (ElementsDialog)。標準の画面は PocketDialog なので、使う作品だけ
+# app-config.json の "elements": true で組み込む (build.gradle が値を渡す)。
 # 注意: 有効時は thorvg のサンプル exe (tvg-ft-text-sample 等) も add_executable
 # されるが、これらは Android NDK/bionic で通らない (basename 衝突) 上に不要なので、
 # app/build.gradle の externalNativeBuild で targets 'krkrz' に絞ってビルド対象から
 # 除外している (libkrkrz.so とその依存のみビルド)。
-option(KRKRZ_USE_ELEMENTS "embed Elements dialog UI" ON)
+option(KRKRZ_USE_ELEMENTS "embed Elements dialog UI" OFF)
 
 # REPL (adb 経由の TJS 対話シェル) は Debug ビルドのみ有効化する。
 # - icline (行編集) は NDK 未対応。Android は console を使わず socket 経路のみ
@@ -133,7 +133,7 @@ endif()
 # ----------------------------------------------------
 include(${KRKRZ_BASE}/krkrz_dev/cmake/CommonExternals.cmake)
 
-# 同じ窓に重ねる入力画面 (PocketDialog)。既定は本体に任せる (Elements を外したときだけ入る)。
+# 同じ窓に重ねる入力画面 (PocketDialog)。既定は本体に任せる (ON)。
 # 環境変数 KRKRZ_USE_POCKETDIALOG=ON / OFF で指定できる。
 # PocketJS の C SDK は kzpocket が作る (要 bun・Rust)。Rust に Android のターゲットが無くても
 # 作れるように、core から作る (要 nightly と rust-src)

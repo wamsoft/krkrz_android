@@ -88,6 +88,7 @@ repository is both the sample and the template. Each key is described in
 |---|---|
 | `applicationId` / `versionCode` / `versionName` | Application ID and version |
 | `compileSdk` / `targetSdk` / `minSdk` / `ndkVersion` | SDK and NDK versions |
+| `elements` | Whether to build in Elements screens (`ElementsDialog`). Default `false` (the standard screens are PocketDialog) |
 | `apk.baseName` | The APK file name |
 | `manifestPlaceholders` | Replacements for `${KEY}` in `AndroidManifest.xml` |
 | `cmake` | Plugins to build in (format shared by the wrappers) |

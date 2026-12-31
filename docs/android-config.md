@@ -53,6 +53,7 @@
 | `versionName` | ユーザーに見せるバージョン文字列 |
 | `compileSdk` / `targetSdk` / `minSdk` | コンパイルに使う SDK / 対象 SDK / 最小動作 SDK |
 | `ndkVersion` | 使う NDK のバージョン |
+| `elements` | Elements の画面 (`ElementsDialog` / `ElementsPanel`) を組み込むか。既定は `false`。標準の画面は PocketDialog なので、Elements を使う作品だけ `true` にする |
 
 アプリ名は `app/src/main/res/values/strings.xml` の `app_name` です (`resOverride` で差し替えられます。
 [カスタマイズ](android-customize.md) を参照)。

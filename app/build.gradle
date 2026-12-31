@@ -78,6 +78,10 @@ logger.lifecycle("[playGames] ${playGamesEnabled ? 'enabled' : 'disabled'} (from
 def a11yEnabled = ((appConfig.cmake?.plugins ?: []) as List).contains('a11y')
 logger.lifecycle("[a11y] ${a11yEnabled ? 'enabled' : 'disabled'} (from app-config.json cmake.plugins)")
 
+// --- Elements の画面 (ElementsDialog): app-config.json の "elements": true で組み込む (既定 false) ---
+def elementsEnabled = appConfig.elements == true
+logger.lifecycle("[elements] ${elementsEnabled ? 'enabled' : 'disabled'} (from app-config.json elements)")
+
 // --- apk: rename outputs (<baseName>-<versionName>-<variant>.{apk,aab}) ---
 def apkConfig = appConfig.apk
 def apkBaseNameFull = null  // "<baseName>-<versionName>"
@@ -127,7 +131,8 @@ android {
                           "-DANDROID_NDK_HOME=${android.ndkDirectory}",
                           "-DMYAPP_CMAKE_FILE=${layout.buildDirectory.file('generated/cmake/myapp.cmake').get().asFile.absolutePath.replace('\\', '/')}",
                           '-DKRKRZ_DRAW_STATS=ON',
-                          "-DKRKRZ_USE_A11Y=${a11yEnabled ? 'ON' : 'OFF'}"
+                          "-DKRKRZ_USE_A11Y=${a11yEnabled ? 'ON' : 'OFF'}",
+                          "-DKRKRZ_USE_ELEMENTS=${elementsEnabled ? 'ON' : 'OFF'}"
                 // パッケージするのは libkrkrz.so だけ。これを指定しないと AGP が
                 // CMake の全ターゲット (thorvg のサンプル exe 等) までビルドしようとし、
                 // Android NDK で通らないサンプル (tvg-ft-text-sample の basename 衝突等)

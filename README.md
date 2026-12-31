@@ -83,6 +83,7 @@ APK は `${PROJECT_DIR}/build/android/app/outputs/apk/<variant>/` に出ます�
 |---|---|
 | `applicationId` / `versionCode` / `versionName` | アプリ ID とバージョン |
 | `compileSdk` / `targetSdk` / `minSdk` / `ndkVersion` | SDK と NDK の版 |
+| `elements` | Elements の画面 (`ElementsDialog`) を組み込むか。既定は `false` (標準の画面は PocketDialog) |
 | `apk.baseName` | APK のファイル名 |
 | `manifestPlaceholders` | `AndroidManifest.xml` の `${KEY}` の差し替え |
 | `cmake` | 組み込むプラグイン (外枠共通の書式) |
